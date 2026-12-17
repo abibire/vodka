@@ -20,7 +20,6 @@ const SIGNER: &str = "NVIDIA Corporation";
 const INVALID: &str = "Invalid NVIDIA signature on nvngx_dlssnr.dll";
 const MISSING: &str = "Install DLSS 5 NR via Get Runtimes";
 const NO_NGX: &str = "The NVIDIA NGX core is unavailable";
-const WINE_COMPAT: &str = "openNR compatibility requires native Windows";
 const NOT_LOCAL: &str = "Use absolute local NGX model folders without redirects";
 const UNVERIFIED: &str = "Cannot verify all local copies of nvngx_dlssnr.dll";
 
@@ -532,11 +531,6 @@ fn discover(host: &Host) -> Result<Selection, &'static str> {
     }
     let caps = Parameters::new(ngx)?.probe();
     let route = select(card, !copies.is_empty(), driver, caps)?;
-    if route == Route::OpenNrDirect && crate::host::on_wine() {
-        // Only NVIDIA's signed runtime through NGX is known to work under
-        // Wine/Proton. The direct openNR path is untested there.
-        return Err(WINE_COMPAT);
-    }
     let compat = match route {
         Route::SignedNgx => None,
         Route::OpenNrDirect => Some(compatibility(program)?),
